@@ -1,0 +1,97 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sidebar Profil -->
+        <div class="col-md-3">
+            <div class="card shadow-sm">
+                <img src="{{ request.user.profile.image.url }}" class="card-img-top" alt="Profile">
+                <div class="card-body text-center">
+                    <h5 class="card-title fw-bold">{{ request.user.username }}</h5>
+                    <p class="card-text"><i class="bi bi-envelope"></i> {{ request.user.email }}</p>
+                    <a href="{% url 'profile' %}" class="btn btn-primary btn-sm w-100 mb-2">Modifier Profil</a>
+                    <a href="{% url 'logout' %}" class="btn btn-danger btn-sm w-100">Déconnexion</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9">
+            
+            <!-- Notifications -->
+            <div class="alert alert-info d-flex align-items-center" role="alert">
+                <i class="bi bi-bell-fill me-2"></i>
+                <div>Bienvenue {{ request.user.username }} 🎉 - Consultez vos dernières nouvelles ci-dessous.</div>
+            </div>
+
+            <h3 class="mb-3">Vos domaines d'étude</h3>
+            <div class="row">
+                {% for domain in domains %}
+                <div class="col-md-4 mt-3">
+                    <div class="card shadow-sm">
+                        <img src="{% static domain.icon %}" class="card-img-top" alt="{{ domain.name }}">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ domain.name }}</h5>
+                            <p class="card-text">{{ domain.courses_count }} cours disponibles</p>
+                            
+                            <!-- Progress -->
+                            <div class="progress mb-2">
+                                <div class="progress-bar" role="progressbar" 
+                                     style="width: {{ domain.progress }}%;" 
+                                     aria-valuenow="{{ domain.progress }}" aria-valuemin="0" aria-valuemax="100">
+                                    {{ domain.progress }}%
+                                </div>
+                            </div>
+
+                            <a href="{% url 'domain_detail' domain.id %}" class="btn btn-primary btn-sm w-100">Voir les cours</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <h4 class="mt-4">Dernières nouvelles</h4>
+            <ul class="list-group mt-2">
+                {% for news in latest_news %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-newspaper me-2"></i> {{ news.title }}</span>
+                    <span class="badge bg-secondary">{{ news.date|date:"d M Y" }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+
+            <!-- Ajout : Cours en ligne (PDF) -->
+            <h4 class="mt-4">Cours en ligne (PDF)</h4>
+            <table class="table table-striped mt-3">
+                <thead>
+                    <tr>
+                        <th>Titre</th>
+                        <th>Description</th>
+                        <th>Télécharger</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in courses %}
+                    <tr>
+                        <td>{{ course.title }}</td>
+                        <td>{{ course.description|default:"Aucune description" }}</td>
+                        <td>
+                            <a href="{{ course.pdf.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                📘 Voir / Télécharger
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="3" class="text-center text-muted">Aucun cours disponible.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <!-- Fin ajout -->
+        </div>
+    </div>
+</div>
+{% endblock %}

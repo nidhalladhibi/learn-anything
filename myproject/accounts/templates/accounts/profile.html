@@ -1,0 +1,55 @@
+{% extends "accounts/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Modifier votre profil</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Formulaire de mise à jour du profil -->
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ u_form.as_p }}
+        {{ p_form.as_p }}
+        <button type="submit" name="update_profile" class="btn btn-success">Mettre à jour</button>
+    </form>
+
+    <hr>
+    <h5>Image actuelle:</h5>
+    {% if request.user.profile.image %}
+        <img src="{{ request.user.profile.image.url }}" class="img-thumbnail" width="150">
+    {% else %}
+        <img src="{% static 'accounts/default_profile.png' %}" class="img-thumbnail" width="150">
+    {% endif %}
+
+    <hr>
+    <h4>Ajouter un cours (PDF)</h4>
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ c_form.as_p }}
+        <button type="submit" name="add_course" class="btn btn-success">Ajouter</button>
+    </form>
+
+    <hr>
+    <h4>Vos cours</h4>
+    <ul class="list-group">
+        {% for course in courses %}
+        <li class="list-group-item">
+            {{ course.title }} - 
+            {% if course.pdf %}
+                <a href="{{ course.pdf.url }}" target="_blank">Télécharger</a>
+            {% else %}
+                <span class="text-muted">Aucun fichier</span>
+            {% endif %}
+        </li>
+        {% empty %}
+        <li class="list-group-item">Aucun cours ajouté pour le moment.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}
